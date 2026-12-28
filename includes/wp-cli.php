@@ -400,14 +400,12 @@ class User_Self_Delete_CLI {
 		$progress = WP_CLI\Utils\make_progress_bar( 'Cleaning up archived users', $count );
 
 		foreach ( $archived_users as $archived_user ) {
-			// Force hard delete from archive (uses original_user_id).
-			$result = $data_eraser->delete_user_data( $archived_user->original_user_id, true );
-
-			if ( $result['success'] ) {
+			// Remove the archive row only, never a live account with the same ID.
+			if ( $data_eraser->delete_archived_user( (int) $archived_user->id ) ) {
 				$deleted++;
 			} else {
 				$failed++;
-				WP_CLI::warning( sprintf( 'Failed to delete archived user %d: %s', $archived_user->original_user_id, $result['message'] ?? 'Unknown error' ) );
+				WP_CLI::warning( sprintf( 'Failed to delete archived user %d', $archived_user->original_user_id ) );
 			}
 
 			$progress->tick();

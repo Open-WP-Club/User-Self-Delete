@@ -65,6 +65,24 @@ final class User_Self_Delete_Data_Eraser {
 	}
 
 	/**
+	 * Permanently remove one archive row, by its archive ID.
+	 *
+	 * @param int $archive_id Archive table ID.
+	 * @return bool Whether a row was removed.
+	 */
+	public function delete_archived_user( int $archive_id ): bool {
+		global $wpdb;
+
+		$deleted = $wpdb->delete(
+			$wpdb->prefix . 'user_self_delete_archive',
+			array( 'id' => $archive_id ),
+			array( '%d' )
+		);
+
+		return is_int( $deleted ) && $deleted > 0;
+	}
+
+	/**
 	 * Delete user from archive table (permanent removal).
 	 *
 	 * @param int $archive_id Archive table ID or original_user_id.
@@ -306,6 +324,19 @@ final class User_Self_Delete_Data_Eraser {
 
 		foreach ( $orders as $order ) {
 			if ( ! $order instanceof WC_Order ) {
+				continue;
+			}
+
+			// WooCommerce's own eraser also removes the IP address, browser,
+			// shipping phone and the personal data other plugins register.
+			if ( is_callable( array( 'WC_Privacy_Erasers', 'remove_order_personal_data' ) ) ) {
+				WC_Privacy_Erasers::remove_order_personal_data( $order );
+				$order = wc_get_order( $order->get_id() );
+				if ( $order instanceof WC_Order ) {
+					$order->set_customer_id( 0 );
+					$order->add_order_note( __( 'Customer data anonymized due to account deletion request.', 'user-self-delete' ) );
+					$order->save();
+				}
 				continue;
 			}
 

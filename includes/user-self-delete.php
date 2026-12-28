@@ -94,10 +94,11 @@ final class User_Self_Delete_Core {
 				'callback'            => array( $this, 'rest_delete_account' ),
 				'permission_callback' => array( $this, 'rest_permission_check' ),
 				'args'                => array(
+					// Not sanitized: sanitize_text_field() would change passwords
+					// with "<", "%" or repeated spaces, which then never match.
 					'password' => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
 						'validate_callback' => function( $param ) {
 							return is_string( $param ) && ! empty( $param );
 						},
@@ -351,7 +352,9 @@ final class User_Self_Delete_Core {
 		}
 
 		$current_user = wp_get_current_user();
-		$password     = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+		// The password is only compared with its hash, so it is taken as typed.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$password     = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
 
 		// Validate password input.
 		if ( empty( $password ) ) {
@@ -471,8 +474,10 @@ final class User_Self_Delete_Core {
 		$data_eraser = new User_Self_Delete_Data_Eraser();
 
 		foreach ( $archived_users as $archived_user ) {
-			// Force hard delete from archive without any notifications.
-			$data_eraser->delete_user_data( $archived_user->original_user_id, true );
+			// Remove the archive row only. Going through delete_user_data()
+			// with the old user ID would delete a live account that has the
+			// same ID (MySQL can hand out a deleted ID again).
+			$data_eraser->delete_archived_user( (int) $archived_user->id );
 		}
 
 		// Log cleanup run if logging is enabled.

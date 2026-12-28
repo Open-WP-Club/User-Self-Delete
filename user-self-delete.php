@@ -3,7 +3,7 @@
  * Plugin Name: User Self Delete for WordPress
  * Plugin URI: https://github.com/Open-WP-Club/User-Self-Delete
  * Description: GDPR-compliant user self-delete functionality for WordPress/WooCommerce with modern security and performance features
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Open WP Club
  * Author URI: https://github.com/Open-WP-Club
  * License: GPL v2 or later
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'USER_SELF_DELETE_VERSION', '2.1.0' );
+define( 'USER_SELF_DELETE_VERSION', '2.1.1' );
 define( 'USER_SELF_DELETE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'USER_SELF_DELETE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'USER_SELF_DELETE_PLUGIN_FILE', __FILE__ );

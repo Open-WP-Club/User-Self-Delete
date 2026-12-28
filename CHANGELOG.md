@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [2.1.1] - 2026-12-28
+
+### Fixed
+- Passwords with `<`, `%` followed by two characters, or repeated spaces were changed by `sanitize_text_field()` before the check, so those users could never delete their account ("Invalid password"). The password is now compared as typed, in the AJAX handler and the REST endpoint.
+- The daily cleanup of expired archived users stopped with a fatal error (the archived user ID comes from the database as a string, the eraser takes an int), so archived data was never removed; `wp user-self-delete cleanup` failed the same way. Both now remove the archive row by its own ID. Removing it through the old user ID could also have deleted a live account that had been given the same ID.
+- Anonymized orders kept the customer's IP address, browser and shipping phone. Orders are now anonymized with WooCommerce's own eraser, which also removes the personal data other plugins register.
+
 ## [2.1.0] - 2026-07-15
 
 ### Added
