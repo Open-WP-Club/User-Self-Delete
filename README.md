@@ -23,7 +23,7 @@ GDPR-compliant WordPress plugin for user self-deletion with country-based data r
 - WP-CLI commands for manual management
 
 ### 🔧 Technical Features
-- **Modern Stack**: PHP 8.2+, WordPress 6.4+
+- **Modern Stack**: PHP 8.2+, WordPress 6.8+
 - **WooCommerce HPOS**: Compatible with High-Performance Order Storage
 - **WooCommerce Blocks**: Works with both classic and Blocks-based My Account pages
 - **REST API**: Modern endpoint for account deletion
