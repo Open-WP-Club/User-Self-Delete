@@ -33,7 +33,7 @@ define( 'USER_SELF_DELETE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'USER_SELF_DELETE_PLUGIN_FILE', __FILE__ );
 define( 'USER_SELF_DELETE_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'USER_SELF_DELETE_MIN_PHP', '8.2' );
-define( 'USER_SELF_DELETE_MIN_WP', '6.4' );
+define( 'USER_SELF_DELETE_MIN_WP', '6.8' );
 
 /**
  * Main plugin class.

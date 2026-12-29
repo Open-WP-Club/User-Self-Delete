@@ -44,7 +44,7 @@ Permanent deletion
 
 #### User_Self_Delete_Plugin (user-self-delete.php)
 Main bootstrap class that:
-- Checks system requirements (PHP 8.2+, WP 6.4+)
+- Checks system requirements (PHP 8.2+, WP 6.8+)
 - Handles activation/deactivation
 - Creates database tables
 - Migrates legacy soft-deleted users
