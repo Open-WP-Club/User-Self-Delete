@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [2.1.2] - 2026-12-29
+
+### Added
+- A "Keep data when the plugin is deleted" setting, and an `uninstall.php` that removes the plugin's options, cron event, log and archive tables when it is not ticked.
+
+### Changed
+- Requires PHP 8.2.
+- The front-end script and stylesheet load only where the delete section is shown (the WooCommerce account details page, or the user's own profile screen), not on every page for every logged-in user.
+- The modal's class names are prefixed (`user-delete-modal-content`, `user-delete-modal-header`, …). The bare `.modal-content`, `.modal-header`, `.modal-body`, `.modal-footer` and `body.modal-open` clashed with Bootstrap and with themes that use the same names.
+
+### Fixed
+- Without WooCommerce the delete button on the profile screen did nothing: the script and stylesheet were only loaded on the front end.
+
 ## [2.1.1] - 2026-12-28
 
 ### Fixed

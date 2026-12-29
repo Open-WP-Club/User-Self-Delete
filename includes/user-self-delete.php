@@ -64,7 +64,8 @@ final class User_Self_Delete_Core {
 		}
 
 		// Add hooks.
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_front_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'register_profile_assets' ) );
 		add_action( 'wp_ajax_delete_user_account', array( $this, 'handle_account_deletion' ) );
 
 		// Register REST API endpoints.
@@ -216,10 +217,50 @@ final class User_Self_Delete_Core {
 	}
 
 	/**
-	 * Enqueue scripts and styles.
+	 * Register the assets on the front end, and load them in the head on the
+	 * WooCommerce account details page, where the delete button is shown.
 	 */
-	public function enqueue_scripts(): void {
-		wp_enqueue_script(
+	public function register_front_assets(): void {
+		$this->register_assets();
+
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'edit-account' ) ) {
+			$this->enqueue_assets();
+		}
+	}
+
+	/**
+	 * Register the assets in wp-admin, and load them on the user's own profile
+	 * screen, where the delete button is shown when WooCommerce is not active.
+	 *
+	 * @param string $hook The current admin page hook.
+	 */
+	public function register_profile_assets( string $hook ): void {
+		$this->register_assets();
+
+		if ( 'profile.php' === $hook && ! class_exists( 'WooCommerce' ) ) {
+			$this->enqueue_assets();
+		}
+	}
+
+	/**
+	 * Load the assets. The delete section calls this as well, so a theme that
+	 * prints the form somewhere else still gets them (in the footer).
+	 */
+	private function enqueue_assets(): void {
+		wp_enqueue_script( 'user-self-delete' );
+		wp_enqueue_style( 'user-self-delete' );
+	}
+
+	/**
+	 * Register the scripts and styles. They load only where the delete section
+	 * is shown: the generic modal markup must not reach every page of the site.
+	 */
+	private function register_assets(): void {
+		if ( wp_script_is( 'user-self-delete', 'registered' ) ) {
+			return;
+		}
+
+		wp_register_script(
 			'user-self-delete',
 			USER_SELF_DELETE_PLUGIN_URL . 'assets/js/delete-account.js',
 			array(),
@@ -227,7 +268,7 @@ final class User_Self_Delete_Core {
 			true
 		);
 
-		wp_enqueue_style(
+		wp_register_style(
 			'user-self-delete',
 			USER_SELF_DELETE_PLUGIN_URL . 'assets/css/style.css',
 			array(),
@@ -289,6 +330,9 @@ final class User_Self_Delete_Core {
 	 * @param bool $show_wrapper Whether to show the wrapper div.
 	 */
 	private function render_delete_section( bool $show_wrapper = true ): void {
+		$this->register_assets();
+		$this->enqueue_assets();
+
 		if ( $show_wrapper ) {
 			echo '<div class="user-self-delete-section woocommerce-MyAccount-content">';
 		}
@@ -316,21 +360,21 @@ final class User_Self_Delete_Core {
 	private function render_confirmation_modal(): void {
 		?>
 		<div id="delete-account-modal" class="user-delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-modal-title" style="display: none;">
-			<div class="modal-content">
-				<div class="modal-header">
+			<div class="user-delete-modal-content">
+				<div class="user-delete-modal-header">
 					<h3 id="delete-account-modal-title"><?php echo esc_html__( 'Delete Account', 'user-self-delete' ); ?></h3>
-					<span class="close-modal">&times;</span>
+					<span class="user-delete-modal-close">&times;</span>
 				</div>
-				<div class="modal-body">
-					<div class="password-confirmation">
+				<div class="user-delete-modal-body">
+					<div class="user-delete-password">
 						<label for="confirm-password"><?php echo esc_html__( 'Enter your password to confirm deletion:', 'user-self-delete' ); ?></label>
 						<input type="password" id="confirm-password" name="confirm_password" required autocomplete="current-password">
-						<div class="password-error" style="display: none;" role="alert"></div>
+						<div class="user-delete-password-error" style="display: none;" role="alert"></div>
 					</div>
 				</div>
-				<div class="modal-footer">
+				<div class="user-delete-modal-footer">
 					<button type="button" class="button" id="cancel-deletion"><?php echo esc_html__( 'Cancel', 'user-self-delete' ); ?></button>
-					<button type="button" class="button button-primary button-delete" id="confirm-deletion" disabled>
+					<button type="button" class="button button-primary user-delete-confirm" id="confirm-deletion" disabled>
 						<?php echo esc_html__( 'Delete My Account', 'user-self-delete' ); ?>
 					</button>
 				</div>
