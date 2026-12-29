@@ -73,7 +73,7 @@
   box-sizing: border-box;
 }
 
-.modal-content {
+.user-delete-modal-content {
   background: white;
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -81,10 +81,10 @@
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  animation: modalSlideIn 0.3s ease-out;
+  animation: userDeleteModalSlideIn 0.3s ease-out;
 }
 
-@keyframes modalSlideIn {
+@keyframes userDeleteModalSlideIn {
   from {
     opacity: 0;
     transform: translateY(-50px);
@@ -96,19 +96,19 @@
   }
 }
 
-.modal-header {
+.user-delete-modal-header {
   padding: 20px 20px 10px;
   border-bottom: 1px solid #eee;
   position: relative;
 }
 
-.modal-header h3 {
+.user-delete-modal-header h3 {
   margin: 0;
   color: #d63638;
   font-size: 20px;
 }
 
-.close-modal {
+.user-delete-modal-close {
   position: absolute;
   top: 15px;
   right: 20px;
@@ -120,26 +120,26 @@
   transition: color 0.2s ease;
 }
 
-.close-modal:hover {
+.user-delete-modal-close:hover {
   color: #333;
 }
 
-.modal-body {
+.user-delete-modal-body {
   padding: 20px;
 }
 
-.password-confirmation {
+.user-delete-password {
   margin: 0;
 }
 
-.password-confirmation label {
+.user-delete-password label {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
   color: #333;
 }
 
-.password-confirmation input[type="password"] {
+.user-delete-password input[type="password"] {
   width: 100%;
   padding: 10px;
   border: 2px solid #ddd;
@@ -149,13 +149,13 @@
   box-sizing: border-box;
 }
 
-.password-confirmation input[type="password"]:focus {
+.user-delete-password input[type="password"]:focus {
   border-color: #d63638;
   outline: none;
   box-shadow: 0 0 0 3px rgba(214, 54, 56, 0.1);
 }
 
-.password-error {
+.user-delete-password-error {
   margin-top: 8px;
   padding: 8px 12px;
   background: #f8d7da;
@@ -165,7 +165,7 @@
   font-size: 13px;
 }
 
-.modal-footer {
+.user-delete-modal-footer {
   padding: 15px 20px;
   border-top: 1px solid #eee;
   text-align: right;
@@ -173,7 +173,7 @@
   border-radius: 0 0 8px 8px;
 }
 
-.modal-footer .button {
+.user-delete-modal-footer .button {
   margin-left: 10px;
   padding: 8px 16px;
   border-radius: 4px;
@@ -182,7 +182,7 @@
   transition: all 0.2s ease;
 }
 
-.modal-footer .button:first-child {
+.user-delete-modal-footer .button:first-child {
   margin-left: 0;
 }
 
@@ -196,17 +196,17 @@
   background: #5a6268;
 }
 
-.button-delete {
+.user-delete-confirm {
   background: #d63638 !important;
   color: white !important;
   border: none !important;
 }
 
-.button-delete:hover:not(:disabled) {
+.user-delete-confirm:hover:not(:disabled) {
   background: #b71c1c !important;
 }
 
-.button-delete:disabled {
+.user-delete-confirm:disabled {
   background: #ccc !important;
   cursor: not-allowed !important;
   opacity: 0.6;

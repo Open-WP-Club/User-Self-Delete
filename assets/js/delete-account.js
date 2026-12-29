@@ -43,7 +43,7 @@ class UserSelfDelete {
 		this.confirmButton = document.getElementById( 'confirm-deletion' );
 		this.cancelButton = document.getElementById( 'cancel-deletion' );
 		this.passwordInput = document.getElementById( 'confirm-password' );
-		this.passwordError = this.modal?.querySelector( '.password-error' );
+		this.passwordError = this.modal?.querySelector( '.user-delete-password-error' );
 
 		if ( ! this.modal || ! this.deleteButton ) {
 			return;
@@ -53,7 +53,7 @@ class UserSelfDelete {
 		this.deleteButton.addEventListener( 'click', ( e ) => this.showModal( e ) );
 
 		// Modal controls.
-		const closeButton = this.modal.querySelector( '.close-modal' );
+		const closeButton = this.modal.querySelector( '.user-delete-modal-close' );
 		closeButton?.addEventListener( 'click', ( e ) => this.hideModal( e ) );
 		this.cancelButton?.addEventListener( 'click', ( e ) => this.hideModal( e ) );
 		this.confirmButton?.addEventListener( 'click', ( e ) => this.confirmDeletion( e ) );
@@ -76,7 +76,7 @@ class UserSelfDelete {
 		} );
 
 		// Prevent modal content click from closing modal.
-		const modalContent = this.modal.querySelector( '.modal-content' );
+		const modalContent = this.modal.querySelector( '.user-delete-modal-content' );
 		modalContent?.addEventListener( 'click', ( e ) => {
 			e.stopPropagation();
 		} );
@@ -139,7 +139,7 @@ class UserSelfDelete {
 		}, 350 );
 
 		// Prevent body scroll.
-		document.body.classList.add( 'modal-open' );
+		document.body.classList.add( 'user-delete-modal-open' );
 
 		if ( this.deleteButton ) {
 			this.deleteButton.setAttribute( 'aria-expanded', 'true' );
@@ -168,7 +168,7 @@ class UserSelfDelete {
 			}
 		}, 300 );
 
-		document.body.classList.remove( 'modal-open' );
+		document.body.classList.remove( 'user-delete-modal-open' );
 
 		// Clear any error messages.
 		if ( this.passwordError ) {
@@ -356,7 +356,7 @@ class UserSelfDelete {
 
 		// Create content wrapper.
 		const contentDiv = document.createElement( 'div' );
-		contentDiv.className = 'success-content';
+		contentDiv.className = 'user-delete-success-content';
 
 		// Create strong element for the message.
 		const messageStrong = document.createElement( 'strong' );
