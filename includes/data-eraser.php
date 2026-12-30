@@ -145,18 +145,20 @@ final class User_Self_Delete_Data_Eraser {
 		$scheduled_display = gmdate( 'F j, Y', strtotime( "+{$retention_years} years" ) );
 
 		// Get selected countries.
-		$selected_countries = get_option( 'user_self_delete_countries', array() );
+		$selected_countries  = get_option( 'user_self_delete_countries', array() );
 		$retention_countries = is_array( $selected_countries ) ? wp_json_encode( $selected_countries ) : '';
 
 		// Collect user meta data.
 		$user_meta = get_user_meta( $user_id );
-		$user_data = wp_json_encode( array(
-			'meta'       => $user_meta,
-			'roles'      => $user->roles,
-			'caps'       => $user->caps,
-			'first_name' => $user->first_name,
-			'last_name'  => $user->last_name,
-		) );
+		$user_data = wp_json_encode(
+			array(
+				'meta'       => $user_meta,
+				'roles'      => $user->roles,
+				'caps'       => $user->caps,
+				'first_name' => $user->first_name,
+				'last_name'  => $user->last_name,
+			)
+		);
 
 		// Get IP address.
 		$ip_address = $this->get_user_ip();
@@ -164,21 +166,21 @@ final class User_Self_Delete_Data_Eraser {
 
 		// Insert into archive table.
 		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
-		$inserted = $wpdb->insert(
+		$inserted      = $wpdb->insert(
 			$archive_table,
 			array(
-				'original_user_id'       => $user_id,
-				'original_email'         => $user->user_email,
-				'user_login'             => $user->user_login,
-				'user_nicename'          => $user->user_nicename,
-				'display_name'           => $user->display_name,
-				'deletion_date'          => $deletion_date,
+				'original_user_id'        => $user_id,
+				'original_email'          => $user->user_email,
+				'user_login'              => $user->user_login,
+				'user_nicename'           => $user->user_nicename,
+				'display_name'            => $user->display_name,
+				'deletion_date'           => $deletion_date,
 				'scheduled_deletion_date' => $scheduled_date,
-				'retention_years'        => $retention_years,
-				'retention_countries'    => $retention_countries,
-				'ip_address'             => $ip_address,
-				'user_agent'             => $user_agent,
-				'user_data'              => $user_data,
+				'retention_years'         => $retention_years,
+				'retention_countries'     => $retention_countries,
+				'ip_address'              => $ip_address,
+				'user_agent'              => $user_agent,
+				'user_data'               => $user_data,
 			),
 			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' )
 		);

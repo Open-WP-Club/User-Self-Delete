@@ -264,7 +264,7 @@ final class User_Self_Delete_Plugin {
 
 		// Create log table.
 		$log_table = $wpdb->prefix . 'user_self_delete_log';
-		$log_sql = "CREATE TABLE IF NOT EXISTS {$log_table} (
+		$log_sql   = "CREATE TABLE IF NOT EXISTS {$log_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			user_id bigint(20) unsigned NOT NULL,
 			user_email varchar(100) NOT NULL DEFAULT '',
@@ -280,7 +280,7 @@ final class User_Self_Delete_Plugin {
 
 		// Create archive table for soft-deleted users.
 		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
-		$archive_sql = "CREATE TABLE IF NOT EXISTS {$archive_table} (
+		$archive_sql   = "CREATE TABLE IF NOT EXISTS {$archive_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			original_user_id bigint(20) unsigned NOT NULL,
 			original_email varchar(100) NOT NULL DEFAULT '',
@@ -339,7 +339,7 @@ final class User_Self_Delete_Plugin {
 		}
 
 		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
-		$migrated = 0;
+		$migrated      = 0;
 
 		foreach ( $soft_deleted_users as $user_id ) {
 			// Get user object.
@@ -349,10 +349,10 @@ final class User_Self_Delete_Plugin {
 			}
 
 			// Get deletion metadata.
-			$deletion_date     = get_user_meta( $user_id, 'user_self_delete_date', true ) ?: current_time( 'mysql' );
-			$scheduled_date    = get_user_meta( $user_id, 'user_self_delete_scheduled_for', true );
-			$retention_years   = (int) get_user_meta( $user_id, 'user_self_delete_retention_years', true );
-			$original_email    = get_user_meta( $user_id, 'user_self_delete_original_email', true );
+			$deletion_date   = get_user_meta( $user_id, 'user_self_delete_date', true ) ?: current_time( 'mysql' );
+			$scheduled_date  = get_user_meta( $user_id, 'user_self_delete_scheduled_for', true );
+			$retention_years = (int) get_user_meta( $user_id, 'user_self_delete_retention_years', true );
+			$original_email  = get_user_meta( $user_id, 'user_self_delete_original_email', true );
 
 			// If no scheduled date, calculate it.
 			if ( ! $scheduled_date && $retention_years > 0 ) {
@@ -360,35 +360,37 @@ final class User_Self_Delete_Plugin {
 			}
 
 			// Get selected countries from settings.
-			$selected_countries = get_option( 'user_self_delete_countries', array() );
+			$selected_countries  = get_option( 'user_self_delete_countries', array() );
 			$retention_countries = is_array( $selected_countries ) ? wp_json_encode( $selected_countries ) : '';
 
 			// Collect user meta.
 			$user_meta = get_user_meta( $user_id );
-			$user_data = wp_json_encode( array(
-				'meta'       => $user_meta,
-				'roles'      => $user->roles,
-				'caps'       => $user->caps,
-				'first_name' => $user->first_name,
-				'last_name'  => $user->last_name,
-			) );
+			$user_data = wp_json_encode(
+				array(
+					'meta'       => $user_meta,
+					'roles'      => $user->roles,
+					'caps'       => $user->caps,
+					'first_name' => $user->first_name,
+					'last_name'  => $user->last_name,
+				)
+			);
 
 			// Insert into archive table.
 			$inserted = $wpdb->insert(
 				$archive_table,
 				array(
-					'original_user_id'       => $user_id,
-					'original_email'         => $original_email ?: $user->user_email,
-					'user_login'             => $user->user_login,
-					'user_nicename'          => $user->user_nicename,
-					'display_name'           => $user->display_name,
-					'deletion_date'          => $deletion_date,
+					'original_user_id'        => $user_id,
+					'original_email'          => $original_email ?: $user->user_email,
+					'user_login'              => $user->user_login,
+					'user_nicename'           => $user->user_nicename,
+					'display_name'            => $user->display_name,
+					'deletion_date'           => $deletion_date,
 					'scheduled_deletion_date' => $scheduled_date,
-					'retention_years'        => $retention_years,
-					'retention_countries'    => $retention_countries,
-					'ip_address'             => '0.0.0.0', // Unknown for legacy data.
-					'user_agent'             => '',
-					'user_data'              => $user_data,
+					'retention_years'         => $retention_years,
+					'retention_countries'     => $retention_countries,
+					'ip_address'              => '0.0.0.0', // Unknown for legacy data.
+					'user_agent'              => '',
+					'user_data'               => $user_data,
 				),
 				array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' )
 			);
@@ -396,7 +398,7 @@ final class User_Self_Delete_Plugin {
 			if ( $inserted ) {
 				// Delete the user from wp_users.
 				wp_delete_user( $user_id );
-				$migrated++;
+				++$migrated;
 			}
 		}
 
