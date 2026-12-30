@@ -502,9 +502,10 @@ final class User_Self_Delete_Core {
 		$archive_table  = $wpdb->prefix . 'user_self_delete_archive';
 		$archived_users = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$archive_table}
+				'SELECT * FROM %i
 				WHERE scheduled_deletion_date <= %s
-				LIMIT 100",
+				LIMIT 100',
+				$archive_table,
 				gmdate( 'Y-m-d H:i:s' )
 			)
 		);
