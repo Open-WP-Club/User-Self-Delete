@@ -482,12 +482,10 @@ final class User_Self_Delete_Admin {
 	 */
 	public function checkbox_field_callback( array $args ): void {
 		$value   = get_option( $args['name'], 1 );
-		$checked = checked( 1, $value, false );
-
 		printf(
 			'<input type="checkbox" name="%s" value="1" %s />',
 			esc_attr( $args['name'] ),
-			$checked
+			checked( 1, $value, false )
 		);
 
 		if ( isset( $args['description'] ) ) {
@@ -505,12 +503,11 @@ final class User_Self_Delete_Admin {
 		$value   = get_option( $args['name'], array_key_first( $options ) );
 
 		foreach ( $options as $option_value => $option_label ) {
-			$checked = checked( (string) $option_value, (string) $value, false );
 			printf(
 				'<label><input type="radio" name="%s" value="%s" %s /> %s</label><br>',
 				esc_attr( $args['name'] ),
 				esc_attr( (string) $option_value ),
-				$checked,
+				checked( (string) $option_value, (string) $value, false ),
 				esc_html( $option_label )
 			);
 		}
@@ -550,14 +547,13 @@ final class User_Self_Delete_Admin {
 			echo '<div class="country-group">';
 
 			foreach ( $countries as $code => $data ) {
-				$checked = in_array( $code, $selected_countries, true ) ? 'checked' : '';
 				printf(
 					'<label style="display: inline-block; width: 280px; margin-bottom: 5px;"><input type="checkbox" name="%s[]" value="%s" %s /> %s <em>(%d %s)</em></label>',
 					esc_attr( $args['name'] ),
 					esc_attr( $code ),
-					$checked,
+					checked( in_array( $code, $selected_countries, true ), true, false ),
 					esc_html( $data['name'] ),
-					$data['years'],
+					(int) $data['years'],
 					esc_html( _n( 'year', 'years', $data['years'], 'user-self-delete' ) )
 				);
 			}
@@ -577,7 +573,7 @@ final class User_Self_Delete_Admin {
 				printf(
 					'<p><strong>%s:</strong> %d %s</p>',
 					esc_html__( 'Current retention period', 'user-self-delete' ),
-					$max_years,
+					(int) $max_years,
 					esc_html( _n( 'year', 'years', $max_years, 'user-self-delete' ) )
 				);
 
@@ -605,19 +601,18 @@ final class User_Self_Delete_Admin {
 	public function custom_retention_field_callback( array $args ): void {
 		$use_custom = get_option( $args['name'], false );
 		$years      = get_option( $args['years_name'], 0 );
-		$checked    = checked( 1, $use_custom, false );
 
 		printf(
 			'<label><input type="checkbox" name="%s" value="1" %s /> %s</label><br>',
 			esc_attr( $args['name'] ),
-			$checked,
+			checked( 1, $use_custom, false ),
 			esc_html__( 'Use custom retention period instead of automatic calculation', 'user-self-delete' )
 		);
 
 		printf(
 			'<input type="number" name="%s" value="%d" min="0" max="99" style="width: 80px; margin-left: 20px;" /> %s',
 			esc_attr( $args['years_name'] ),
-			$years,
+			(int) $years,
 			esc_html__( 'years', 'user-self-delete' )
 		);
 
@@ -674,12 +669,13 @@ final class User_Self_Delete_Admin {
 		}
 
 		// Total deletions.
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" );
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) );
 
 		// This month.
 		$this_month = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table_name} WHERE deletion_date >= %s",
+				'SELECT COUNT(*) FROM %i WHERE deletion_date >= %s',
+				$table_name,
 				gmdate( 'Y-m-01' )
 			)
 		);
@@ -687,7 +683,8 @@ final class User_Self_Delete_Admin {
 		// This week.
 		$this_week = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table_name} WHERE deletion_date >= %s",
+				'SELECT COUNT(*) FROM %i WHERE deletion_date >= %s',
+				$table_name,
 				gmdate( 'Y-m-d', strtotime( 'monday this week' ) )
 			)
 		);
@@ -696,17 +693,17 @@ final class User_Self_Delete_Admin {
 		printf(
 			'<tr><td><strong>%s</strong></td><td>%d</td></tr>',
 			esc_html__( 'Total Deletions:', 'user-self-delete' ),
-			$total
+			(int) $total
 		);
 		printf(
 			'<tr><td><strong>%s</strong></td><td>%d</td></tr>',
 			esc_html__( 'This Month:', 'user-self-delete' ),
-			$this_month
+			(int) $this_month
 		);
 		printf(
 			'<tr><td><strong>%s</strong></td><td>%d</td></tr>',
 			esc_html__( 'This Week:', 'user-self-delete' ),
-			$this_week
+			(int) $this_week
 		);
 		echo '</table>';
 	}
@@ -727,7 +724,8 @@ final class User_Self_Delete_Admin {
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table_name} ORDER BY deletion_date DESC LIMIT %d",
+				'SELECT * FROM %i ORDER BY deletion_date DESC LIMIT %d',
+				$table_name,
 				10
 			)
 		);
@@ -774,7 +772,7 @@ final class User_Self_Delete_Admin {
 			return;
 		}
 
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$archive_table}" );
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $archive_table ) );
 
 		if ( 0 === $total ) {
 			echo '<p>' . esc_html__( 'No archived users.', 'user-self-delete' ) . '</p>';
@@ -782,15 +780,16 @@ final class User_Self_Delete_Admin {
 		}
 
 		$per_page     = 20;
-		$current_page = max( 1, (int) ( $_GET['archived_paged'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$current_page = max( 1, absint( $_GET['archived_paged'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page number.
 		$offset       = ( $current_page - 1 ) * $per_page;
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT original_email, deletion_date, scheduled_deletion_date, retention_years
-				 FROM {$archive_table}
+				'SELECT original_email, deletion_date, scheduled_deletion_date, retention_years
+				 FROM %i
 				 ORDER BY deletion_date DESC
-				 LIMIT %d OFFSET %d",
+				 LIMIT %d OFFSET %d',
+				$archive_table,
 				$per_page,
 				$offset
 			)
@@ -818,7 +817,7 @@ final class User_Self_Delete_Admin {
 					? esc_html( gmdate( 'Y-m-d', strtotime( $row->deletion_date ) ) )
 					: '&mdash;'
 			);
-			printf( '<td>%s</td>', $permanent ); // Already escaped above.
+			printf( '<td>%s</td>', $permanent ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where $permanent is built.
 			printf(
 				'<td>%d %s</td>',
 				(int) $row->retention_years,
@@ -836,12 +835,12 @@ final class User_Self_Delete_Admin {
 			echo '<div class="tablenav bottom"><div class="tablenav-pages usd-archived-pagination">';
 			for ( $i = 1; $i <= $total_pages; $i++ ) {
 				if ( $i === $current_page ) {
-					printf( '<span class="button button-disabled usd-page-btn">%d</span>', $i );
+					printf( '<span class="button button-disabled usd-page-btn">%d</span>', (int) $i );
 				} else {
 					printf(
 						'<a class="button usd-page-btn" href="%s">%d</a>',
 						esc_url( add_query_arg( 'archived_paged', $i, $base_url ) ),
-						$i
+						(int) $i
 					);
 				}
 			}
@@ -907,7 +906,8 @@ final class User_Self_Delete_Admin {
 		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
 		$archived_user = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$archive_table} WHERE original_user_id = %d",
+				'SELECT * FROM %i WHERE original_user_id = %d',
+				$archive_table,
 				$user_id
 			)
 		);

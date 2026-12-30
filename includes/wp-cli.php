@@ -55,25 +55,28 @@ class User_Self_Delete_CLI {
 		}
 
 		// Get statistics.
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" );
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) );
 
 		$today = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table_name} WHERE DATE(deletion_date) = %s",
+				'SELECT COUNT(*) FROM %i WHERE DATE(deletion_date) = %s',
+				$table_name,
 				gmdate( 'Y-m-d' )
 			)
 		);
 
 		$this_week = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table_name} WHERE deletion_date >= %s",
+				'SELECT COUNT(*) FROM %i WHERE deletion_date >= %s',
+				$table_name,
 				gmdate( 'Y-m-d', strtotime( 'monday this week' ) )
 			)
 		);
 
 		$this_month = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table_name} WHERE deletion_date >= %s",
+				'SELECT COUNT(*) FROM %i WHERE deletion_date >= %s',
+				$table_name,
 				gmdate( 'Y-m-01' )
 			)
 		);
@@ -146,7 +149,8 @@ class User_Self_Delete_CLI {
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, user_email, deletion_date, ip_address, status FROM {$table_name} ORDER BY deletion_date DESC LIMIT %d",
+				'SELECT user_id, user_email, deletion_date, ip_address, status FROM %i ORDER BY deletion_date DESC LIMIT %d',
+				$table_name,
 				$limit
 			),
 			ARRAY_A
@@ -199,25 +203,16 @@ class User_Self_Delete_CLI {
 
 		$filename = $args[0] ?? 'user-deletions.csv';
 
-		// Build query.
-		$query = "SELECT * FROM {$table_name}";
-		$where = array();
-
-		if ( isset( $assoc_args['start-date'] ) ) {
-			$where[] = $wpdb->prepare( 'DATE(deletion_date) >= %s', $assoc_args['start-date'] );
-		}
-
-		if ( isset( $assoc_args['end-date'] ) ) {
-			$where[] = $wpdb->prepare( 'DATE(deletion_date) <= %s', $assoc_args['end-date'] );
-		}
-
-		if ( ! empty( $where ) ) {
-			$query .= ' WHERE ' . implode( ' AND ', $where );
-		}
-
-		$query .= ' ORDER BY deletion_date DESC';
-
-		$results = $wpdb->get_results( $query, ARRAY_A );
+		// Missing bounds use dates that include every row.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE DATE(deletion_date) >= %s AND DATE(deletion_date) <= %s ORDER BY deletion_date DESC',
+				$table_name,
+				$assoc_args['start-date'] ?? '0000-01-01',
+				$assoc_args['end-date'] ?? '9999-12-31'
+			),
+			ARRAY_A
+		);
 
 		if ( empty( $results ) ) {
 			WP_CLI::warning( 'No deletion log entries found for export.' );
@@ -275,15 +270,13 @@ class User_Self_Delete_CLI {
 		}
 
 		// Get count of entries to delete.
-		$query = "SELECT COUNT(*) FROM {$table_name}";
-
 		if ( isset( $assoc_args['older-than'] ) ) {
-			$days   = (int) $assoc_args['older-than'];
-			$date   = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
-			$query .= $wpdb->prepare( ' WHERE deletion_date < %s', $date );
+			$days  = (int) $assoc_args['older-than'];
+			$date  = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
+			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE deletion_date < %s', $table_name, $date ) );
+		} else {
+			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) );
 		}
-
-		$count = (int) $wpdb->get_var( $query );
 
 		if ( 0 === $count ) {
 			WP_CLI::warning( 'No log entries to delete.' );
@@ -300,9 +293,9 @@ class User_Self_Delete_CLI {
 		if ( isset( $assoc_args['older-than'] ) ) {
 			$days = (int) $assoc_args['older-than'];
 			$date = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$table_name} WHERE deletion_date < %s", $date ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE deletion_date < %s', $table_name, $date ) );
 		} else {
-			$wpdb->query( "TRUNCATE TABLE {$table_name}" );
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $table_name ) );
 		}
 
 		WP_CLI::success( sprintf( 'Deleted %d log entries.', $count ) );
@@ -348,9 +341,10 @@ class User_Self_Delete_CLI {
 		$archive_table  = $wpdb->prefix . 'user_self_delete_archive';
 		$archived_users = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$archive_table}
+				'SELECT * FROM %i
 				WHERE scheduled_deletion_date <= %s
-				LIMIT %d",
+				LIMIT %d',
+				$archive_table,
 				gmdate( 'Y-m-d H:i:s' ),
 				$limit
 			)
