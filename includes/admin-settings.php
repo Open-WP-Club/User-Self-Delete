@@ -127,47 +127,75 @@ final class User_Self_Delete_Admin {
 	 */
 	public function init_settings(): void {
 		// Register settings.
-		register_setting( 'user_self_delete_settings', 'user_self_delete_enable_logging', array(
-			'type'              => 'boolean',
-			'sanitize_callback' => 'rest_sanitize_boolean',
-			'default'           => true,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_enable_logging',
+			array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'default'           => true,
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_admin_notification', array(
-			'type'              => 'boolean',
-			'sanitize_callback' => 'rest_sanitize_boolean',
-			'default'           => true,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_admin_notification',
+			array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'default'           => true,
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_anonymize_orders', array(
-			'type'              => 'boolean',
-			'sanitize_callback' => 'rest_sanitize_boolean',
-			'default'           => true,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_anonymize_orders',
+			array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'default'           => true,
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_delete_posts', array(
-			'type'              => 'boolean',
-			'sanitize_callback' => 'rest_sanitize_boolean',
-			'default'           => false,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_delete_posts',
+			array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'default'           => false,
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_countries', array(
-			'type'              => 'array',
-			'sanitize_callback' => array( $this, 'sanitize_countries' ),
-			'default'           => array(),
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_countries',
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( $this, 'sanitize_countries' ),
+				'default'           => array(),
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_use_custom_retention', array(
-			'type'              => 'boolean',
-			'sanitize_callback' => 'rest_sanitize_boolean',
-			'default'           => false,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_use_custom_retention',
+			array(
+				'type'              => 'boolean',
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'default'           => false,
+			)
+		);
 
-		register_setting( 'user_self_delete_settings', 'user_self_delete_custom_retention_years', array(
-			'type'              => 'integer',
-			'sanitize_callback' => 'absint',
-			'default'           => 0,
-		) );
+		register_setting(
+			'user_self_delete_settings',
+			'user_self_delete_custom_retention_years',
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => 'absint',
+				'default'           => 0,
+			)
+		);
 
 		// General Settings Section.
 		add_settings_section(
@@ -512,7 +540,7 @@ final class User_Self_Delete_Admin {
 	 * @param array<string, mixed> $args Field arguments.
 	 */
 	public function countries_field_callback( array $args ): void {
-		$selected_countries = (array) get_option( $args['name'], array() );
+		$selected_countries  = (array) get_option( $args['name'], array() );
 		$countries_by_region = User_Self_Delete_Retention_Periods::get_countries_by_region();
 
 		echo '<div class="user-self-delete-countries">';
@@ -541,7 +569,7 @@ final class User_Self_Delete_Admin {
 
 		// Display current retention period calculation.
 		if ( ! empty( $selected_countries ) ) {
-			$max_years = User_Self_Delete_Retention_Periods::calculate_max_retention( $selected_countries );
+			$max_years     = User_Self_Delete_Retention_Periods::calculate_max_retention( $selected_countries );
 			$max_countries = User_Self_Delete_Retention_Periods::get_max_retention_countries( $selected_countries );
 
 			if ( $max_years > 0 ) {
@@ -615,7 +643,7 @@ final class User_Self_Delete_Admin {
 		}
 
 		$valid_countries = array_keys( User_Self_Delete_Retention_Periods::get_countries() );
-		$sanitized = array();
+		$sanitized       = array();
 
 		foreach ( $input as $code ) {
 			if ( is_string( $code ) && in_array( $code, $valid_countries, true ) ) {
@@ -885,7 +913,7 @@ final class User_Self_Delete_Admin {
 		);
 
 		if ( $archived_user ) {
-			$output = '<span class="user-deleted-badge" style="background: #dc3232; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600;">';
+			$output  = '<span class="user-deleted-badge" style="background: #dc3232; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600;">';
 			$output .= esc_html__( 'DELETED', 'user-self-delete' );
 			$output .= '</span>';
 
@@ -904,5 +932,4 @@ final class User_Self_Delete_Admin {
 
 		return $output;
 	}
-
 }

@@ -1,0 +1,205 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to method add_order_note\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method delete\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method get_id\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method save\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_address_1\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_address_2\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_city\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_company\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_country\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_email\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_first_name\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_last_name\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_phone\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_postcode\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_billing_state\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_customer_id\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 2
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_address_1\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_address_2\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_city\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_company\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_country\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_first_name\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_last_name\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_postcode\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to method set_shipping_state\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Call to static method remove_order_personal_data\(\) on an unknown class WC_Privacy_Erasers\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Class WC_Order not found\.$#'
+			identifier: class.notFound
+			count: 3
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Function wc_get_order not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Method User_Self_Delete_Data_Eraser\:\:soft_delete_user\(\) should return array\{success\: bool, message\: string, scheduled_deletion\: string\} but returns array\{success\: false, message\: string\}\.$#'
+			identifier: return.type
+			count: 2
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Parameter \#3 \$number of function _n expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/data-eraser.php
+
+		-
+			message: '#^Method User_Self_Delete_Core\:\:rest_get_account_info\(\) never returns WP_Error so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: includes/user-self-delete.php
+
+		-
+			message: '#^Call to method finish\(\) on an unknown class cli\\progress\\Bar\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/wp-cli.php
+
+		-
+			message: '#^Call to method tick\(\) on an unknown class cli\\progress\\Bar\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/wp-cli.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 5
+			path: includes/wp-cli.php

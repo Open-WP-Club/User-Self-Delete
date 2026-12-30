@@ -80,20 +80,20 @@ class User_Self_Delete_CLI {
 
 		$stats = array(
 			array(
-				'period'  => 'Total',
-				'count'   => $total,
+				'period' => 'Total',
+				'count'  => $total,
 			),
 			array(
-				'period'  => 'Today',
-				'count'   => $today,
+				'period' => 'Today',
+				'count'  => $today,
 			),
 			array(
-				'period'  => 'This Week',
-				'count'   => $this_week,
+				'period' => 'This Week',
+				'count'  => $this_week,
 			),
 			array(
-				'period'  => 'This Month',
-				'count'   => $this_month,
+				'period' => 'This Month',
+				'count'  => $this_month,
 			),
 		);
 
@@ -278,8 +278,8 @@ class User_Self_Delete_CLI {
 		$query = "SELECT COUNT(*) FROM {$table_name}";
 
 		if ( isset( $assoc_args['older-than'] ) ) {
-			$days  = (int) $assoc_args['older-than'];
-			$date  = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
+			$days   = (int) $assoc_args['older-than'];
+			$date   = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
 			$query .= $wpdb->prepare( ' WHERE deletion_date < %s', $date );
 		}
 
@@ -345,7 +345,7 @@ class User_Self_Delete_CLI {
 		$limit   = (int) ( $assoc_args['limit'] ?? 100 );
 
 		// Find archived users with expired retention periods.
-		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
+		$archive_table  = $wpdb->prefix . 'user_self_delete_archive';
 		$archived_users = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM {$archive_table}
@@ -402,9 +402,9 @@ class User_Self_Delete_CLI {
 		foreach ( $archived_users as $archived_user ) {
 			// Remove the archive row only, never a live account with the same ID.
 			if ( $data_eraser->delete_archived_user( (int) $archived_user->id ) ) {
-				$deleted++;
+				++$deleted;
 			} else {
-				$failed++;
+				++$failed;
 				WP_CLI::warning( sprintf( 'Failed to delete archived user %d', $archived_user->original_user_id ) );
 			}
 

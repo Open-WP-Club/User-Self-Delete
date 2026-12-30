@@ -100,7 +100,7 @@ final class User_Self_Delete_Core {
 					'password' => array(
 						'required'          => true,
 						'type'              => 'string',
-						'validate_callback' => function( $param ) {
+						'validate_callback' => function ( $param ) {
 							return is_string( $param ) && ! empty( $param );
 						},
 					),
@@ -280,14 +280,14 @@ final class User_Self_Delete_Core {
 			'user-self-delete',
 			'userSelfDelete',
 			array(
-				'restUrl'         => esc_url_raw( rest_url( 'user-self-delete/v1' ) ),
-				'nonce'           => wp_create_nonce( 'wp_rest' ),
-				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
-				'ajaxNonce'       => wp_create_nonce( 'delete_user_account' ),
-				'passwordLabel'   => __( 'Please enter your password', 'user-self-delete' ),
-				'deleteButton'    => __( 'Delete My Account', 'user-self-delete' ),
-				'processing'      => __( 'Processing...', 'user-self-delete' ),
-				'error'           => __( 'An error occurred. Please try again.', 'user-self-delete' ),
+				'restUrl'       => esc_url_raw( rest_url( 'user-self-delete/v1' ) ),
+				'nonce'         => wp_create_nonce( 'wp_rest' ),
+				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+				'ajaxNonce'     => wp_create_nonce( 'delete_user_account' ),
+				'passwordLabel' => __( 'Please enter your password', 'user-self-delete' ),
+				'deleteButton'  => __( 'Delete My Account', 'user-self-delete' ),
+				'processing'    => __( 'Processing...', 'user-self-delete' ),
+				'error'         => __( 'An error occurred. Please try again.', 'user-self-delete' ),
 			)
 		);
 	}
@@ -398,7 +398,7 @@ final class User_Self_Delete_Core {
 		$current_user = wp_get_current_user();
 		// The password is only compared with its hash, so it is taken as typed.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$password     = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
+		$password = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
 
 		// Validate password input.
 		if ( empty( $password ) ) {
@@ -499,7 +499,7 @@ final class User_Self_Delete_Core {
 		global $wpdb;
 
 		// Find archived users with expired retention periods (limit 100 per run for safety).
-		$archive_table = $wpdb->prefix . 'user_self_delete_archive';
+		$archive_table  = $wpdb->prefix . 'user_self_delete_archive';
 		$archived_users = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM {$archive_table}
@@ -526,10 +526,14 @@ final class User_Self_Delete_Core {
 
 		// Log cleanup run if logging is enabled.
 		if ( get_option( 'user_self_delete_enable_logging', 1 ) ) {
-			update_option( 'user_self_delete_last_cleanup', array(
-				'date'  => current_time( 'mysql' ),
-				'count' => count( $archived_users ),
-			), false );
+			update_option(
+				'user_self_delete_last_cleanup',
+				array(
+					'date'  => current_time( 'mysql' ),
+					'count' => count( $archived_users ),
+				),
+				false
+			);
 		}
 	}
 

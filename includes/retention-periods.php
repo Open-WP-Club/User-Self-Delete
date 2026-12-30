@@ -331,7 +331,7 @@ final class User_Self_Delete_Retention_Periods {
 		}
 
 		// Sort regions for better UI.
-		$order = array( 'EU', 'EEA', 'UK', 'Europe', 'North America', 'South America', 'Asia', 'Oceania', 'Middle East', 'Africa' );
+		$order  = array( 'EU', 'EEA', 'UK', 'Europe', 'North America', 'South America', 'Asia', 'Oceania', 'Middle East', 'Africa' );
 		$sorted = array();
 		foreach ( $order as $region ) {
 			if ( isset( $grouped[ $region ] ) ) {
@@ -395,8 +395,8 @@ final class User_Self_Delete_Retention_Periods {
 			return array();
 		}
 
-		$countries = self::get_countries();
-		$max_years = self::calculate_max_retention( $country_codes );
+		$countries     = self::get_countries();
+		$max_years     = self::calculate_max_retention( $country_codes );
 		$max_countries = array();
 
 		foreach ( $country_codes as $code ) {
